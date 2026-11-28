@@ -160,20 +160,20 @@ def draw_card(draw, x, y, w, h, idx, story):
     draw.text((x + w - 20 - draw.textlength(label, font=idx_f), y + 14),
               label, font=idx_f, fill=MUTED)
 
-    num_f = font(BOLD, 54)
-    draw.text((x + 20, y + 38), story["number"], font=num_f, fill=GOLD)
+    num_f = font(BOLD, 52)
+    draw.text((x + 20, y + 36), story["number"], font=num_f, fill=GOLD)
 
-    head_f = font(REGULAR, 25)
+    head_f = font(REGULAR, 24)
     lines = wrap(draw, story["headline"], head_f, w - 40)
-    ly = y + 106
+    ly = y + 99
     for line in lines[:3]:
         draw.text((x + 20, ly), line, font=head_f, fill=INK)
-        ly += 31
+        ly += 29
 
 
 def draw_cards(draw):
-    top = 396
-    bottom = 976
+    top = 392
+    bottom = 978
     gap = 14
     cols = 2
     card_w = (W - 2 * MARGIN - gap) // cols
