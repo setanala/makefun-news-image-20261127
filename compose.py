@@ -8,7 +8,7 @@ timestamps, no network — re-running this script reproduces entry.png
 byte for byte.
 """
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 W = H = 1024
 MARGIN = 48
@@ -104,6 +104,18 @@ def wrap(draw, text, fnt, max_width):
 
 
 def background():
+    img = background_gradient()
+    # Soft warm glow behind the title block: a blurred gold ellipse,
+    # fixed centre and radius, added over the gradient.
+    glow = Image.new("RGB", (W, H), (0, 0, 0))
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([300 - 520, 170 - 520, 300 + 520, 170 + 520],
+               fill=(46, 38, 16))
+    glow = glow.filter(ImageFilter.GaussianBlur(160))
+    return ImageChops.add(img, glow)
+
+
+def background_gradient():
     img = Image.new("RGB", (W, H), BG_TOP)
     px = img.load()
     for y in range(H):
@@ -137,6 +149,8 @@ def draw_header(draw):
 def draw_card(draw, x, y, w, h, idx, story):
     draw.rounded_rectangle([x, y, x + w, y + h], radius=14,
                            fill=PANEL, outline=PANEL_BORDER, width=2)
+    # Gold accent bar down the card's left edge.
+    draw.rounded_rectangle([x, y, x + 7, y + h], radius=3, fill=GOLD)
 
     tag_f = font(MONO_BOLD, 18)
     draw_tracked(draw, (x + 20, y + 14), story["tag"], tag_f, SKY, tracking=3)
@@ -149,12 +163,12 @@ def draw_card(draw, x, y, w, h, idx, story):
     num_f = font(BOLD, 54)
     draw.text((x + 20, y + 38), story["number"], font=num_f, fill=GOLD)
 
-    head_f = font(REGULAR, 24)
+    head_f = font(REGULAR, 25)
     lines = wrap(draw, story["headline"], head_f, w - 40)
-    ly = y + 108
+    ly = y + 106
     for line in lines[:3]:
         draw.text((x + 20, ly), line, font=head_f, fill=INK)
-        ly += 30
+        ly += 31
 
 
 def draw_cards(draw):
@@ -173,7 +187,7 @@ def draw_cards(draw):
 
 def draw_footer(draw):
     foot_f = font(MONO, 16)
-    text = "EVERY FIGURE CROSS-CHECKED AGAINST WIRE REPORTING"
+    text = "EVERY FIGURE CROSS-CHECKED AGAINST WIRE REPORTING · REUTERS / AP"
     tw = text_width(draw, text, foot_f, tracking=2)
     draw_tracked(draw, ((W - tw) / 2, 990), text, foot_f, MUTED, tracking=2)
 
